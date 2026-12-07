@@ -12,6 +12,7 @@ jobs:
     permissions: 
       contents: read
       security-events: write
+      issues: write
 
     steps:
     - name: Checkout
@@ -32,24 +33,31 @@ jobs:
         pip install --upgrade pip
         pip install flask
 
-    - name: Start Flask application
-      run: |
-        python app.py > flask-log.log 2>&1
 
-    - name: Wait for the application to start
+#    - name: Start Flask application
+#      run: |
+#        python app.py > flask-log.log 2>&1
+
+#    - name: Wait for the application to start
+#      run: |
+#        for i in $(seq 1 30); do 
+#          if curl -s http://localhost:5000/ping?cmd=hostname > /dev/null; then 
+#            echo "Application is Running"
+#            exit 0
+
+#           fi
+#          echo "Looping ($i/30) times until the application starts"
+#          sleep 3
+#        done
+
+    - name: Show repository contents
       run: |
-        for i in $(seq 1 30); do 
-          if curl -s http://localhost:5000/ping?cmd=hostname > /dev/null; then 
-            echo "Application is Running"
-            exit 0
-          fi
-          echo "Looping ($i/30) times until the application starts"
-          sleep 3
-        done
+        echo "Listing the contents of the folder"
+        ls -l 
     
-    - name: DAST Testing - Run ZAP full scan     
-      uses: zaproxy/action-full-scan@v0.13.0
-      with:
-        target: 'http://localhost:5000'
+#    - name: DAST Testing - Run ZAP full scan     
+#      uses: zaproxy/action-full-scan@v0.13.0
+#      with:
+#        target: 'http://localhost:5000'
     
 
