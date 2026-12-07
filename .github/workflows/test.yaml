@@ -54,6 +54,15 @@ jobs:
       run: |
         echo "Listing the contents of the folder"
         ls -l 
+
+    - name: Create Test issue
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        echo "Create a github issue"
+        gh issue create --title "Least priviledge Issue" --body "Testing github action"
+        
+
     
 #    - name: DAST Testing - Run ZAP full scan     
 #      uses: zaproxy/action-full-scan@v0.13.0
