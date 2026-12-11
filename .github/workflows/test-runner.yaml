@@ -39,9 +39,6 @@ jobs:
           java --version
           mvn -v
 
-      - name: Initialize CodeQL
-        uses: github/codeql-action/init
-
       - name: Initialize CodeQL 
         uses: github/codeql-action/init@v4
         with:
