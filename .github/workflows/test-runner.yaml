@@ -312,7 +312,7 @@ jobs:
 
     env:
       DEPLOY_IMAGE: ${{ needs.containerize-and-publish.outputs.image_ref }}
-      KUBECONFIG: ${{ runner.temp }}/banking-kubeconfig
+#      KUBECONFIG: ${{ runner.temp }}/banking-kubeconfig
 
     steps:
 
