@@ -59,6 +59,9 @@ jobs:
 
 #      - Install trivy directly on the machine 
 
+      - name: mvn install
+        run: mvn install 
+
       - name: Trivy File System Scan
         run: trivy fs . --format json --output trivy-report.json
 
