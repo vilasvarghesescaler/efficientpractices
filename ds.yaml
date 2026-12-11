@@ -1,0 +1,323 @@
+
+# ==========================================================
+# SPRING PETCLINIC - KUBERNETES DEPLOYMENT
+# ==========================================================
+
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: petclinic
+  namespace: banking
+
+  labels:
+    app: petclinic
+    app.kubernetes.io/name: spring-petclinic
+    app.kubernetes.io/component: application
+    app.kubernetes.io/part-of: petclinic
+    app.kubernetes.io/managed-by: github-actions
+
+spec:
+
+  # ========================================================
+  # AVAILABILITY
+  # ========================================================
+
+  replicas: 2
+  revisionHistoryLimit: 5
+  minReadySeconds: 10
+  progressDeadlineSeconds: 300
+
+  # ========================================================
+  # ROLLING UPDATE STRATEGY
+  # ========================================================
+
+  strategy:
+    type: RollingUpdate
+
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+
+  # ========================================================
+  # POD SELECTOR
+  # ========================================================
+
+  selector:
+    matchLabels:
+      app: petclinic
+
+  # ========================================================
+  # POD TEMPLATE
+  # ========================================================
+
+  template:
+
+    metadata:
+      labels:
+        app: petclinic
+        app.kubernetes.io/name: spring-petclinic
+        app.kubernetes.io/component: application
+
+    spec:
+
+      # ----------------------------------------------------
+      # POD SECURITY
+      # ----------------------------------------------------
+
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 45
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+
+      # ----------------------------------------------------
+      # CONTAINERS
+      # ----------------------------------------------------
+
+      containers:
+
+        - name: petclinic
+
+          # GitHub Actions replaces this with the image digest
+          image: vilasvarghese/my-bank-project:initial
+
+          imagePullPolicy: IfNotPresent
+
+          # ------------------------------------------------
+          # APPLICATION PORT
+          # ------------------------------------------------
+
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+
+          # ------------------------------------------------
+          # APPLICATION CONFIGURATION
+          # ------------------------------------------------
+
+          env:
+
+            - name: SERVER_PORT
+              value: "8080"
+
+            - name: SPRING_PROFILES_ACTIVE
+              value: "h2"
+
+            - name: SERVER_SHUTDOWN
+              value: "graceful"
+
+            - name: SPRING_LIFECYCLE_TIMEOUT_PER_SHUTDOWN_PHASE
+              value: "30s"
+
+            - name: MANAGEMENT_ENDPOINT_HEALTH_PROBES_ENABLED
+              value: "true"
+
+            - name: MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE
+              value: "health,info"
+
+            - name: MANAGEMENT_ENDPOINT_HEALTH_SHOW_DETAILS
+              value: "never"
+
+            - name: JAVA_TOOL_OPTIONS
+              value: >-
+                -XX:InitialRAMPercentage=25.0
+                -XX:MaxRAMPercentage=65.0
+                -XX:+ExitOnOutOfMemoryError
+                -Djava.io.tmpdir=/tmp
+                -Duser.home=/tmp
+
+          # ------------------------------------------------
+          # RESOURCE MANAGEMENT
+          # ------------------------------------------------
+
+          resources:
+
+            requests:
+              cpu: 250m
+              memory: 384Mi
+              ephemeral-storage: 128Mi
+
+            limits:
+              cpu: "1"
+              memory: 768Mi
+              ephemeral-storage: 512Mi
+
+          # ------------------------------------------------
+          # CONTAINER SECURITY
+          # ------------------------------------------------
+
+          securityContext:
+
+            privileged: false
+
+            allowPrivilegeEscalation: false
+
+            readOnlyRootFilesystem: true
+
+            capabilities:
+              drop:
+                - ALL
+
+          # ------------------------------------------------
+          # STARTUP PROBE
+          # Allows Spring Boot sufficient time to initialize
+          # ------------------------------------------------
+
+          startupProbe:
+
+            httpGet:
+              path: /actuator/health
+              port: http
+              scheme: HTTP
+
+            initialDelaySeconds: 5
+
+            periodSeconds: 5
+
+            timeoutSeconds: 3
+
+            failureThreshold: 36
+
+            successThreshold: 1
+
+          # ------------------------------------------------
+          # READINESS PROBE
+          # Controls whether the Pod receives traffic
+          # ------------------------------------------------
+
+          readinessProbe:
+
+            httpGet:
+              path: /actuator/health/readiness
+              port: http
+              scheme: HTTP
+
+            periodSeconds: 5
+
+            timeoutSeconds: 3
+
+            failureThreshold: 3
+
+            successThreshold: 1
+
+          # ------------------------------------------------
+          # LIVENESS PROBE
+          # Restarts an unhealthy application container
+          # ------------------------------------------------
+
+          livenessProbe:
+
+            httpGet:
+              path: /actuator/health/liveness
+              port: http
+              scheme: HTTP
+
+            periodSeconds: 10
+
+            timeoutSeconds: 3
+
+            failureThreshold: 3
+
+            successThreshold: 1
+
+          # ------------------------------------------------
+          # GRACEFUL TERMINATION
+          # ----------------------------------------------------
+
+          lifecycle:
+
+            preStop:
+              exec:
+                command:
+                  - /bin/sh
+                  - -c
+                  - sleep 5
+
+          # ------------------------------------------------
+          # WRITABLE TEMPORARY STORAGE
+          # Required because root filesystem is read-only
+          # ------------------------------------------------
+
+          volumeMounts:
+
+            - name: temporary-storage
+              mountPath: /tmp
+
+      # ----------------------------------------------------
+      # POD VOLUMES
+      # ----------------------------------------------------
+
+      volumes:
+
+        - name: temporary-storage
+          emptyDir:
+            sizeLimit: 256Mi
+
+      # ----------------------------------------------------
+      # POD DISTRIBUTION
+      # Prefer different nodes when more nodes are available
+      # Does not block scheduling on a single-node cluster
+      # ----------------------------------------------------
+
+      affinity:
+
+        podAntiAffinity:
+
+          preferredDuringSchedulingIgnoredDuringExecution:
+
+            - weight: 100
+
+              podAffinityTerm:
+
+                labelSelector:
+                  matchLabels:
+                    app: petclinic
+
+                topologyKey: kubernetes.io/hostname
+
+---
+# ==========================================================
+# SPRING PETCLINIC - NODEPORT SERVICE
+# ==========================================================
+
+apiVersion: v1
+kind: Service
+
+metadata:
+
+  name: banking-service
+
+  namespace: banking
+
+  labels:
+    app: petclinic
+    app.kubernetes.io/name: spring-petclinic
+    app.kubernetes.io/component: service
+
+spec:
+
+  type: NodePort
+
+  externalTrafficPolicy: Cluster
+
+  selector:
+    app: petclinic
+
+  ports:
+
+    - name: http
+
+      protocol: TCP
+
+      port: 80
+
+      targetPort: http
+
+      nodePort: 30080
