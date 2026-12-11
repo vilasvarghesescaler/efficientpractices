@@ -22,12 +22,3 @@ jobs:
           whoami
           uname -a
 
-      - name: Verify Installed Tools
-        run: |
-          java -version
-          mvn -version
-          docker --version
-          trivy --version
-          gitleaks version
-          aws --version
-          kubectl version --client
