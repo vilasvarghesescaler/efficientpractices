@@ -70,7 +70,7 @@ jobs:
 
         
       - name: Build docker image 
-        run: docker build -t ${{env.IMAGE_NAME}}:latest
+        run: docker build -t ${{env.IMAGE_NAME}}:latest .
 
       - name: Create reports folder  
         run: |
