@@ -112,7 +112,16 @@ jobs:
         run: mvn install 
 
       - name: Trivy File System Scan
-        run: trivy fs . --format json --output trivy-report.json
+        run: |
+          mkdir -p reports
+
+          trivy fs \
+            --scanners vuln \
+            --severity HIGH,CRITICAL \
+            --exit-code 1 \
+            --format json \
+            --output reports/trivy-fs-report.json \
+            .
 
       - name: Install Git Leaks
         run: sudo apt-get install -y gitleaks
@@ -123,17 +132,6 @@ jobs:
       # ------------------------------------------------------
       # Dependency Vulnerability Scanning
       # ------------------------------------------------------
-
-      - name: Trivy Filesystem Scan
-        if: ${{ !cancelled() }}
-        run: |
-          trivy fs \
-            --scanners vuln \
-            --severity HIGH,CRITICAL \
-            --exit-code 1 \
-            --format json \
-            --output reports/trivy-fs-report.json \
-            .
 
       - name: Upload Security Reports
         if: always()
