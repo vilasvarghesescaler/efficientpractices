@@ -1,1 +1,14 @@
-blank file
+name: Test self hosted runner
+on: 
+  workflow_dispatch:
+
+jobs:
+  validate_runner:
+    runs-on: [self-hosted, Linux, X64, petclinic]
+
+    steps:
+      - name: Verify runner
+        run: |
+          echo "Runner name $RUNNER_NAME"
+          mkdir test
+        
