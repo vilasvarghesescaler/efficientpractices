@@ -92,7 +92,7 @@ spec:
         - name: petclinic
 
           # GitHub Actions replaces this with the image digest
-          image: vilasvarghese/my-bank-project:initial
+          image: vilasvarghese/my-petclinic
 
           imagePullPolicy: IfNotPresent
 
