@@ -1,14 +1,47 @@
-name: Test self hosted runner
+name: End to end CI
 on: 
   workflow_dispatch:
+  pull_request: 
+  push:
+    branches: [main]
+
+#=====================
+# Concurrency definition
+#=====================
+concurrency:
+  group: petclinic
+  cancel-in-progress: true
+
+permissions: 
+   contents: read
+
+env:
+  JAVA_VERSION: '17'
+  IMAGE_NAME: ${{vars.DOCKER_HUB_USERNAME}}/my-petclinic
 
 jobs:
-  validate_runner:
+  
+  test:
     runs-on: [self-hosted, Linux, X64, petclinic]
-
+    
+    name: Executing various CI tests
     steps:
-      - name: Verify runner
+      - name: Checkout source code
+        uses: actions/checkout@v7
+
+      - name: Executing various CI tests
         run: |
-          echo "Runner name $RUNNER_NAME"
-          mkdir test
+          whoami
+          hostname
+
+          git --version
+          trivy --version
+          java --version
+          mvn version
+
+          
+
+      
+        
+          
         
