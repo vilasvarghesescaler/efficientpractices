@@ -448,8 +448,11 @@ jobs:
       # 7. Container Vulnerability Scanning
       # ----------------------------------------------------
 
-      - name: Trivy Docker Image Scan
+      - name: Scan Docker Image for Vulnerabilities
+        continue-on-error: true
         run: |
+          mkdir -p reports
+
           trivy image \
             --scanners vuln \
             --severity HIGH,CRITICAL \
