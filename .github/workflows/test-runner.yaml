@@ -53,47 +53,6 @@ jobs:
       - name: Create Reports Directory
         run: mkdir -p reports
 
-      # ------------------------------------------------------
-      # Secret Scanning
-      # ------------------------------------------------------
-
-#      - Install trivy directly on the machine 
-
-      - name: mvn install
-        run: mvn install 
-
-      - name: Trivy File System Scan
-        run: trivy fs . --format json --output trivy-report.json
-
-      - name: Install Git Leaks
-        run: sudo apt-get install -y gitleaks
-
-      - name: Git Leaks Code Scan
-        run: gitleaks detect --source=. --report-path=gitleaks-report.json
-
-      # ------------------------------------------------------
-      # Dependency Vulnerability Scanning
-      # ------------------------------------------------------
-
-      - name: Trivy Filesystem Scan
-        if: ${{ !cancelled() }}
-        run: |
-          trivy fs \
-            --scanners vuln \
-            --severity HIGH,CRITICAL \
-            --exit-code 1 \
-            --format json \
-            --output reports/trivy-fs-report.json \
-            .
-
-      - name: Upload Security Reports
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: source-security-reports
-          path: reports/
-          retention-days: 14
-
 
   # ==========================================================
   # JOB 2: BUILD, TEST AND QUALITY ASSURANCE
@@ -142,6 +101,49 @@ jobs:
             target/site/jacoco/
           if-no-files-found: warn
           retention-days: 14
+
+      # ------------------------------------------------------
+      # Secret Scanning
+      # ------------------------------------------------------
+
+#      - Install trivy directly on the machine 
+
+      - name: mvn install
+        run: mvn install 
+
+      - name: Trivy File System Scan
+        run: trivy fs . --format json --output trivy-report.json
+
+      - name: Install Git Leaks
+        run: sudo apt-get install -y gitleaks
+
+      - name: Git Leaks Code Scan
+        run: gitleaks detect --source=. --report-path=gitleaks-report.json
+
+      # ------------------------------------------------------
+      # Dependency Vulnerability Scanning
+      # ------------------------------------------------------
+
+      - name: Trivy Filesystem Scan
+        if: ${{ !cancelled() }}
+        run: |
+          trivy fs \
+            --scanners vuln \
+            --severity HIGH,CRITICAL \
+            --exit-code 1 \
+            --format json \
+            --output reports/trivy-fs-report.json \
+            .
+
+      - name: Upload Security Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: source-security-reports
+          path: reports/
+          retention-days: 14
+
+
 
       # ------------------------------------------------------
       # SonarQube Static Code Analysis
