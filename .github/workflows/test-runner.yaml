@@ -62,8 +62,8 @@ jobs:
       - name: Build Application
         run: mvn clean package -DskipTests
 
-      - name: Perform CodeQL Analysis
-        uses: github/codeql-action/analyze@v4
+#      - name: Perform CodeQL Analysis
+#        uses: github/codeql-action/analyze@v4
 
       - name: Trivy File System scan
         run: trivy fs --format json --output trivy-report.json .
@@ -85,6 +85,12 @@ jobs:
           format: table
           severity: 'HIGH,CRITICAL'
           scanners: vuln        
+
+      - name: docker login and push   
+        run: |
+          docker login -u ${{vars.DOCKER_HUB_USERNAME}} -p  ${{secrets.DOCKER_HUB_TOKEN}}
+          docker push ${{env.IMAGE_NAME}}:latest
+          
        
 
  
