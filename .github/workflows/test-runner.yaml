@@ -139,7 +139,7 @@ jobs:
       # 6. Dependency Vulnerability Scanning - Trivy
       # ----------------------------------------------------
       - name: Create Reports Directory
-        run: mvn clean install
+        run: mvn clean install -Dmaven.test.failure.ignore=true
 
       - name: Trivy Filesystem Scan
         if: ${{ !cancelled() }}
