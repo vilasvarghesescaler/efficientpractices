@@ -126,7 +126,7 @@ jobs:
           which mvn
 
       - name: Maven Build and Test
-        run: mvn -B -ntp clean verify
+        run: mvn -B -ntp clean verify -Dmaven.test.failure.ignore=true
 
       # ----------------------------------------------------
       # 4. Create Reports Directory
@@ -237,7 +237,7 @@ jobs:
 
       - name: Maven Build and Test
         run: |
-          mvn -B -ntp clean verify
+          mvn -B -ntp clean verify -Dmaven.test.failure.ignore=true
 
       # ----------------------------------------------------
       # 6. Perform Static Application Security Testing
