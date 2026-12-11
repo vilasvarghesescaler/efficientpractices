@@ -39,6 +39,23 @@ jobs:
           java --version
           mvn -v
 
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init
+
+      - name: Initialize CodeQL 
+        uses: github/codeql-action/init@v4
+        with:
+          languages: java-kotlin
+          build-mode: manual
+          queries: security-extended
+
+      - name: Build Application
+        run: mvn clean package -DskipTests
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v4
+
+
           
 
       
