@@ -1,3 +1,10 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: banking
+
+---
+
 
 # ==========================================================
 # SPRING PETCLINIC - KUBERNETES DEPLOYMENT
