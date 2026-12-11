@@ -119,6 +119,9 @@ jobs:
       # ----------------------------------------------------
       # 5. Secret Scanning - Gitleaks
       # ----------------------------------------------------
+      - name: Gitleaks Secret Scanning
+        run: mvn clean install
+      
 
       - name: Gitleaks Secret Scanning
         run: |
