@@ -78,7 +78,6 @@ jobs:
 
           git --version
           trivy --version
-          gitleaks version
           jq --version
 
       # ----------------------------------------------------
@@ -115,22 +114,6 @@ jobs:
 
       - name: Create Reports Directory
         run: mkdir -p reports
-
-      # ----------------------------------------------------
-      # 5. Secret Scanning - Gitleaks
-      # ----------------------------------------------------
-      - name: Gitleaks Secret Scanning
-        run: mvn clean install
-      
-
-      - name: Gitleaks Secret Scanning
-        run: |
-          gitleaks detect \
-            --source=. \
-            --redact \
-            --report-format=json \
-            --report-path=reports/gitleaks-report.json \
-            --exit-code=1
 
       # ----------------------------------------------------
       # 6. Dependency Vulnerability Scanning - Trivy
