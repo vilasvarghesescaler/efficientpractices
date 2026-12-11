@@ -14,6 +14,7 @@ concurrency:
 
 permissions: 
    contents: read
+   security-events: write
 
 env:
   JAVA_VERSION: '17'
@@ -29,6 +30,7 @@ jobs:
           
       - name: Checkout source code
         uses: actions/checkout@v7
+
 
       - name: Executing various CI tests
         run: |
@@ -46,6 +48,16 @@ jobs:
           languages: java-kotlin
           build-mode: manual
           queries: security-extended
+
+      - name: Run Checkstyle
+        run: mvn checkstyle:check
+
+      - name: Upload Checkstyle Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: checkstyle-report
+          path: target/checkstyle-result.xml
 
       - name: Build Application
         run: mvn clean package -DskipTests
