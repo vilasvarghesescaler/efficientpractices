@@ -37,7 +37,7 @@ jobs:
           git --version
           trivy --version
           java --version
-          mvn version
+          mvn -v
 
           
 
