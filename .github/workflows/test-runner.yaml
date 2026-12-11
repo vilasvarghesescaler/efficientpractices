@@ -53,6 +53,13 @@ jobs:
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@v4
 
+      - name: Trivy File System scan
+        run: trivy fs --format json --output trivy-report.json .
+         
+       
+
+ 
+
       
 
 
